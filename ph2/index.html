@@ -1450,7 +1450,6 @@ dialog.quickSheet{width:min(100%,520px);max-width:100%;max-height:92dvh;padding:
 .qrContent p{color:var(--text-secondary);margin:var(--xx) 0 0}
 .quickQr{margin:var(--pad) auto;width:min(250px,100%,max(190px,36dvh))}
 .quickQr svg{display:block;width:100%;height:auto;shape-rendering:crispEdges;stroke:none;stroke-width:0;background:#fff}
-.qrContent .qrTip{color:var(--text-primary);margin-bottom:var(--s)}
 dialog.quickSheet.qrLightbox{width:min(360px,calc(100% - 32px));max-height:calc(100dvh - 32px);margin:auto;border-radius:var(--radius-xl)}
 .qrLightbox .quickBody{padding:0 20px 16px}
 .qrLightbox .quickQr{width:min(240px,100%,max(180px,35dvh));margin:8px auto}
@@ -1596,7 +1595,22 @@ let list=names.map((n,i)=>i).slice(1).filter(i=>(!filter||(data.bound[i]?1:2)===
 body.innerHTML=list.map(i=>'<div class="person">'+portrait(i)+'<div class="grow"><span class="personName">'+names[i]+infoMarks(i)+'</span><span data-note="'+i+'">'+(data.notes?.[i]?'筆記　'+esc(data.notes[i]):'')+'</span></div>'+(data.bound[i]?'<small class="on">已加入</small>':data.state==='off'||data.state==='new'?'<small>未加入</small>':btn('invite/'+i,'邀請','pink','qr'))+'</div>').join('')||'<div class="sys">沒有符合的旅客</div>'
 }
 let screen=token?'chat':'rooms'
-const exampleNotices=[['今日集合提醒','請於 08:30 前到飯店一樓大廳集合。今天前往清水寺和二年坂，請記得攜帶雨傘。','07:40']]
+const exampleNotices=[['今日集合提醒','請於 08:30 前到飯店一樓大廳集合。今天前往清水寺和二年坂，請記得攜帶雨傘。','07:50']]
+// Align only the original sample conversation and its notice with their displayed times.
+function arrangeDemoNotice(){
+ if(data.demoTimelineV2)return
+ const notice=data.broadcasts.find(m=>m.demoUnread&&!m.source&&m.text===exampleNotices[0].slice(0,2).join('\n'))
+ const sample=data.messages.slice(0,5)
+ if(!notice||!sample[0]?.[1]?.startsWith('早安！今天去清水寺')||sample.map(m=>m[2]).join()!=='07:42,07:46,07:48,07:49,08:12')return
+ const day=new Date(notice.at)
+ const at=time=>{const d=new Date(day);d.setHours(...time.split(':').map(Number),0,0);return d.toISOString()}
+ sample[3][2]='07:51'
+ for(const m of sample)m[4]=at(m[2])
+ notice.at=at(exampleNotices[0][2])
+ data.broadcasts.sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))
+ data.demoTimelineV2=true
+ save()
+}
 function roomRow(action,title,iconName,snippet,at,unread=0,status=null){
  const sos=iconName==='sos'
  const visual=sos?'<span class="sosIcon">SOS</span>':typeof iconName==='number'?ava(iconName):'<span class="roomIcon">'+(action==='board'?'<img alt="" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiB2aWV3Qm94PSIwIDAgMzIgMzIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJpY29uIGxpYnJhcnkvbmV3X21lc3NhZ2UtdGV4dCI+CjxnIGlkPSJWZWN0b3IiPgo8cGF0aCBkPSJNMTQuOTMyOCAzLjU2OTEyQzE1LjI4NDMgMy40MjExMSAxNS42Njc2IDMuMzY1OTkgMTYuMDQ2MSAzLjQwOTk0QzE2LjQyNDMgMy40NTQwOCAxNi43ODU0IDMuNTk2MDggMTcuMDk2OSAzLjgyMTA3TDE3LjIyNzcgMy45MjE2NkwxNy4zNTE3IDQuMDMzOTZDMTcuNjI5MiA0LjMwMjc3IDE3LjgzODggNC42NDA4OCAxNy45NjExIDUuMDE2MzhMMTguODE2NiA3LjY0MTM4QzE5LjY2ODUgNy41NzUxIDIwLjUyOTUgNy43NDQ5NyAyMS4zMDg4IDguMTQ1MjlDMjIuNDU2MiA4LjczNDkyIDIzLjMzMiA5Ljc3NTQxIDIzLjc0MzMgMTEuMDM3OUMyNC4xNTQ2IDEyLjMwMDQgMjQuMDY4OSAxMy42ODE5IDIzLjUwMzEgMTQuODc3N0MyMy4xMTkgMTUuNjg5NCAyMi41MzM3IDE2LjM2ODMgMjEuODE5NSAxNi44NTYyTDIyLjY3NSAxOS40ODMyQzIyLjgxNDkgMTkuOTEyNiAyMi44MzQ1IDIwLjM3NTUgMjIuNzMxNiAyMC44MTYyQzIyLjYyODcgMjEuMjU3IDIyLjQwNjcgMjEuNjU4OSAyMi4wOTI5IDIxLjk3MzRDMjEuNzc5IDIyLjI4NzcgMjEuMzg0OSAyMi41MDI4IDIwLjk1ODIgMjIuNTkyNkMyMC41MzE2IDIyLjY4MjIgMjAuMDg5IDIyLjY0MjkgMTkuNjgyOCAyMi40ODAzTDEzLjQ2MDEgMTkuOTg1MUwxMi43MzM2IDIwLjI0MjlMMTQuMjg0NCAyNS4wMDM3QzE0LjQ4OTcgMjUuNjM0NiAxNC40NDU5IDI2LjMyNSAxNC4xNjMzIDI2LjkyMjZDMTMuODgwNCAyNy41MjA1IDEzLjM4MDMgMjcuOTc2OSAxMi43NzQ2IDI4LjE5MTJMMTEuNjMzIDI4LjU5NDVDMTEuMDI3MiAyOC44MDg4IDEwLjM2NCAyOC43NjQzIDkuNzkwMjEgMjguNDY5NUM5LjIxNjY4IDI4LjE3NDYgOC43NzkwMiAyNy42NTQzIDguNTczNDIgMjcuMDIzMkw3LjAyMjY0IDIyLjI2MjVMNC43Mzg0NiAyMy4wNzExQzQuMTMyNzEgMjMuMjg1NCAzLjQ2OTQyIDIzLjIzOTkgMi44OTU2OCAyMi45NDUxQzIuMzIyMjUgMjIuNjUwMyAxLjg4NDUzIDIyLjEyOTggMS42Nzg4OSAyMS40OTg4TDAuMTI4MTA1IDE2LjczODFDLTAuMDc3NDA4OSAxNi4xMDY5IC0wLjAzMzYxMzUgMTUuNDE2OSAwLjI0OTE5OCAxNC44MTkxQzAuNTMyMTIgMTQuMjIxMiAxLjAzMTEyIDEzLjc2NDkgMS42MzY4OSAxMy41NTA2TDEwLjM1ODYgMTAuNDY0NkwxMy44MzYxIDQuNTM3ODdDMTQuMDYzNCA0LjE1MDY1IDE0LjM5MzEgMy44MzkwNiAxNC43ODQ0IDMuNjM5NDNMMTQuOTMyOCAzLjU2OTEyWk05LjMwNTg0IDIxLjQ1MzlMMTAuODU2NiAyNi4yMTQ2TDExLjk5OTIgMjUuODExM0wxMC40NDg0IDIxLjA1MDZMOS4zMDU4NCAyMS40NTM5Wk0yLjQxMTMxIDE1LjkzMDRMMy45NjIwOSAyMC42OTEyTDkuNjczMDMgMTguNjcwN0w4LjEyMjI1IDEzLjkwOTlMMi40MTEzMSAxNS45MzA0Wk0xMi4xOTA2IDEyLjE2MzhDMTIuMDQzNCAxMi40MTQ2IDExLjgxNTEgMTIuNjAzNSAxMS41NDggMTIuNjk4TDEwLjQwNjQgMTMuMTAxM0wxMS45NTcyIDE3Ljg2MjFMMTMuMDk4OCAxNy40NTc4TDEzLjE5OTQgMTcuNDI4NUMxMy40Mzc3IDE3LjM2NzYgMTMuNjkwNSAxNy4zODI5IDEzLjkyMTEgMTcuNDc1NEwyMC4zMDc4IDIwLjAzNzlMMTUuNzU5IDYuMDc3OTFMMTIuMTkwNiAxMi4xNjM4Wk0yMC45ODg1IDE0LjMwODRDMjEuMTI1OCAxNC4xNDUgMjEuMjQ1MyAxMy45NjM2IDIxLjMzOSAxMy43NjU0QzIxLjYyMTggMTMuMTY3NyAyMS42NjU2IDEyLjQ3NzUgMjEuNDYwMSAxMS44NDY1QzIxLjI1NDUgMTEuMjE1MiAyMC44MTYxIDEwLjY5NCAyMC4yNDI0IDEwLjM5OTJDMjAuMDUyMiAxMC4zMDE1IDE5Ljg1MiAxMC4yMzI3IDE5LjY0NzYgMTAuMTkwMkwyMC45ODg1IDE0LjMwODRaIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZmlsbD0iI0YwMzc0MiIvPgo8cGF0aCBkPSJNMjQuODkwOCAxNS4xNzU2QzI1LjA2MjcgMTQuNDU5NyAyNS43ODMzIDE0LjAxODUgMjYuNDk5MiAxNC4xOTAyTDI5LjgyMTUgMTQuOTg4MUMzMC41MzY5IDE1LjE2MDEgMzAuOTc3MiAxNS44Nzg5IDMwLjgwNTggMTYuNTk0NUMzMC42MzM3IDE3LjMxIDI5LjkxNTEgMTcuNzUyMyAyOS4xOTk0IDE3LjU4MDhMMjUuODc2MiAxNi43ODRDMjUuMTYwNiAxNi42MTIgMjQuNzE5NiAxNS44OTEyIDI0Ljg5MDggMTUuMTc1NloiIGZpbGw9IiNGMDM3NDIiLz4KPHBhdGggZD0iTTI5LjA0NyA4LjA4NTcyQzI5Ljc0OTMgNy44NjQ5OCAzMC40OTc4IDguMjU1NzcgMzAuNzE4OSA4Ljk1Nzc5QzMwLjkzOTMgOS42NTk4NyAzMC41NDk3IDEwLjQwODYgMjkuODQ3OCAxMC42Mjk3TDI2LjU4NzEgMTEuNjU1MUMyNS44ODUgMTEuODc1MyAyNS4xMzYyIDExLjQ4MzkgMjQuOTE1MiAxMC43ODJDMjQuNjk1MSAxMC4wNzk5IDI1LjA4NjIgOS4zMzA5NSAyNS43ODgzIDkuMTEwMTNMMjkuMDQ3IDguMDg1NzJaIiBmaWxsPSIjRjAzNzQyIi8+CjxwYXRoIGQ9Ik0yNS45MDE1IDIuODk0MzFDMjYuNTEyMiAyLjQ4MzE1IDI3LjM0MTcgMi42NDQyIDI3Ljc1MzEgMy4yNTQ2N0MyOC4xNjM4IDMuODY1MjggMjguMDAxMiA0LjY5Mzk5IDI3LjM5MDggNS4xMDUyNUwyNC41NTc4IDcuMDE0NDNDMjMuOTQ3MiA3LjQyNTUxIDIzLjExODcgNy4yNjMzOCAyMi43MDcyIDYuNjUzMUMyMi4yOTYzIDYuMDQyNjQgMjIuNDU3NSA1LjIxNDk4IDIzLjA2NzYgNC44MDM0OUwyNS45MDE1IDIuODk0MzFaIiBmaWxsPSIjRjAzNzQyIi8+CjwvZz4KPC9nPgo8L3N2Zz4K">':icon(iconName))+'</span>'
@@ -4345,6 +4359,7 @@ SOFTWARE.
 // Keep the same per-traveler token in the QR code and in the roster invitation.
 const quickActions=(()=>{
  Object.assign(icons,{
+  invitePerson:'M15 20v-2a6 5 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M16 10h6 M19 7v6',
   qr:'M3 3h7v7H3z M6.5 6.5h.01 M14 3h7v7h-7z M17.5 6.5h.01 M3 14h7v7H3z M6.5 17.5h.01 M14 14h2v3h-2v4 M20 14h1v2 M18 20h3v1',
  })
  const panel=document.createElement('dialog')
@@ -4366,7 +4381,7 @@ const quickActions=(()=>{
  }
  function menu(){
   const option=(action,symbol,label,detail)=>btn(action,'<span class="quickIcon">'+icon(symbol)+'</span><span class="grow"><b>'+label+'</b><span>'+detail+'</span></span>'+icon('next'),'quickOption')
-  page('新增',option('qrPick','qr','邀請 QR Code','邀請旅客加入群聊或複製專屬連結')+
+  page('新增',option('qrPick','invitePerson','邀請旅客加入','出示 QR Code 或複製專屬連結')+
    option('quickDM','newDM','新增私訊','選擇已加入群聊的旅客'))
  }
  const available=i=>i>0&&i<names.length&&!data.bound[i]&&['wait','live'].includes(data.state)
@@ -4392,7 +4407,6 @@ const quickActions=(()=>{
   code.addData(invitationUrl(i),'Byte')
   code.make()
   page('邀請 QR Code','<div class="qrContent"><h3>'+names[i]+'</h3><p>京都大阪五日遊</p><div class="quickQr" role="img" aria-label="'+names[i]+' 的群聊專屬邀請碼">'+code.createSvgTag(4,16)+'</div>'+
-   '<p class="qrTip">此邀請碼僅供本人使用，加入後即失效。</p>'+
    btn('qrCopy/'+i,'複製專屬連結','wide red','link')+
    '</div>',roster.open?null:'qrPick',true)
  }
@@ -4486,6 +4500,7 @@ fillDates()
 let live=data.state==='live',off=data.state==='off',start=data.state==='new';
 if(screen==='dm'){live=true;off=start=false}else document.onvisibilitychange=null
 prepareBoard()
+arrangeDemoNotice()
 appHeader()
 M.classList.toggle('channel',screen!=='chat')
 M.classList.toggle('home',home)
