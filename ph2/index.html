@@ -4584,8 +4584,8 @@ case 'network':modal('網路狀態','<p>'+(navigator.onLine?'裝置目前在線�
 case 'invite':if(leader()&&roster.open)quickActions.showCode(i);break;
 case 'join':if(navigator.locks)await navigator.locks.request(key,()=>join(k));else join(k);break;
 case 'start':data.state=data.mode==='join'?'wait':'live';save();render();break;
-case 'menu':modal('群聊設定','<h3>京都大阪五日遊</h3><p>領隊 林佳穎 · '+count()+' 位旅客加入</p>'+btn('members','旅客名單','wide')+(data.state==='off'?'已停用':data.state==='new'?'尚未發起':btn('stop','停用群聊','wide red')));break;
-case 'stop':modal('確定停用群聊？','<p>停用後，所有人都無法再發訊，未使用的邀請連結也將失效。此原型保留對話供查看。</p>'+btn('off','確認停用','red wide')+btn('close','取消','wide'));break;
+case 'menu':modal('群聊設定',btn('members','旅客名單','wide')+(data.state==='off'?'已停用':data.state==='new'?'尚未發起':btn('stop','停用群聊','wide red')));break;
+case 'stop':modal('確定停用群聊？','<h3>京都大阪五日遊</h3><p>停用後，所有人都無法再發訊，未使用的邀請連結也將失效。此原型保留對話供查看。</p>'+btn('off','確認停用','red wide')+btn('close','取消','wide'));break;
 case 'off':data.state='off';data.messages.push([-1,'領隊已停用群聊']);draft='';save();D.close();render();break;
 case 'send':send(draft.trim());break;
 case 'photo':case 'camera':if(capture)break;F.accept='image/*';F.value='';if(a==='camera')F.setAttribute('capture','environment');else F.removeAttribute('capture');F.click();break;
