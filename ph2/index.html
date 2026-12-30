@@ -1418,6 +1418,9 @@ nav [data-a=choose] svg{color:var(--icon-brand)}
 #roomPanel [data-a="chat"] svg{color:var(--icon-default)}
 #roomPanel span.ava{font-size:var(--h4);font-weight:500;color:var(--text-secondary)}
 #roomPanel .room[data-a^="dm/"]+.room{border-top:var(--line)}
+.roomText .dmName{display:flex;align-items:center;gap:4px}
+.dmName>span:first-child{overflow:hidden;text-overflow:ellipsis}
+.dmName .marks{flex:none;gap:2px}
 nav [data-a=quick] svg{color:var(--icon-brand);width:24px;height:24px}
 dialog.quickSheet{width:min(100%,520px);max-width:100%;max-height:92dvh;padding:0;margin:auto auto 0;border-radius:20px 20px 0 0;overflow:hidden}
 .quickSheet[open]{display:flex;flex-direction:column}
@@ -1548,7 +1551,7 @@ function messageAuthor(i){
  return btn('author/'+i,names[i]+infoMarks(i,true),'messageAuthor')
 }
 
-const key='lead-ph2-final-kyoto',uid=()=>crypto.randomUUID(),fresh=sample=>({mode:'join',state:sample?'live':'new',tokens:names.map(()=>uid()),bound:names.map((_,i)=>(i===0||sample&&i<10)?uid():null),messages:sample?[
+const key='lead-ph2-final-kyoto',uid=()=>crypto.randomUUID(),fresh=sample=>({follow:sample?{2:true}:{},mode:'join',state:sample?'live':'new',tokens:names.map(()=>uid()),bound:names.map((_,i)=>(i===0||sample&&i<10)?uid():null),messages:sample?[
 [0,'早安！今天去清水寺和二年坂 🍁\n請在 08:30 前到飯店一樓大廳集合，記得帶雨傘。','07:42'],
 [1,'領隊早安，請問今天要帶行李下樓嗎？','07:46'],
 [0,'不用喔！今晚住同一間飯店，帶隨身物品就好。','07:48'],
@@ -1557,7 +1560,9 @@ const key='lead-ph2-final-kyoto',uid=()=>crypto.randomUUID(),fresh=sample=>({mod
 let data,role=0,filter=0,draft='',timer,token=location.hash.slice(1),session=uid();
 function read(){try{return JSON.parse(localStorage.getItem(key))}catch{}}
 function save(){try{localStorage.setItem(key,JSON.stringify(data));return true}catch{toast('瀏覽器儲存空間不足，未儲存此次變更');return false}}
-data=read()||fresh(true);fillDates();save();
+data=read()||fresh(true)
+if(data.inbox?.[2]?.[0]?.[1]==='我在仁王門前，找不到大家。')data.follow??={2:true}
+fillDates();save();
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 function toast(t){clearTimeout(timer);$('#toast')?.remove();(D.open?D:document.body).insertAdjacentHTML('beforeend','<div id="toast" role="status">'+t+'</div>');timer=setTimeout(()=>$('#toast')?.remove(),2400)}
 function modal(title,html){D.innerHTML='<div class="row"><h2 class="grow">'+title+'</h2>'+btn('close','','','x','關閉')+'</div>'+html;if(!D.open)D.showModal()}
@@ -1571,7 +1576,8 @@ const exampleNotices=[['今日集合提醒','請於 08:30 前到飯店一樓大�
 function roomRow(action,title,iconName,snippet,at,unread=0,status=null){
  const sos=iconName==='sos'
  const visual=sos?'<span class="sosIcon">SOS</span>':typeof iconName==='number'?ava(iconName):'<span class="roomIcon">'+(action==='board'?'<img alt="" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiB2aWV3Qm94PSIwIDAgMzIgMzIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJpY29uIGxpYnJhcnkvbmV3X21lc3NhZ2UtdGV4dCI+CjxnIGlkPSJWZWN0b3IiPgo8cGF0aCBkPSJNMTQuOTMyOCAzLjU2OTEyQzE1LjI4NDMgMy40MjExMSAxNS42Njc2IDMuMzY1OTkgMTYuMDQ2MSAzLjQwOTk0QzE2LjQyNDMgMy40NTQwOCAxNi43ODU0IDMuNTk2MDggMTcuMDk2OSAzLjgyMTA3TDE3LjIyNzcgMy45MjE2NkwxNy4zNTE3IDQuMDMzOTZDMTcuNjI5MiA0LjMwMjc3IDE3LjgzODggNC42NDA4OCAxNy45NjExIDUuMDE2MzhMMTguODE2NiA3LjY0MTM4QzE5LjY2ODUgNy41NzUxIDIwLjUyOTUgNy43NDQ5NyAyMS4zMDg4IDguMTQ1MjlDMjIuNDU2MiA4LjczNDkyIDIzLjMzMiA5Ljc3NTQxIDIzLjc0MzMgMTEuMDM3OUMyNC4xNTQ2IDEyLjMwMDQgMjQuMDY4OSAxMy42ODE5IDIzLjUwMzEgMTQuODc3N0MyMy4xMTkgMTUuNjg5NCAyMi41MzM3IDE2LjM2ODMgMjEuODE5NSAxNi44NTYyTDIyLjY3NSAxOS40ODMyQzIyLjgxNDkgMTkuOTEyNiAyMi44MzQ1IDIwLjM3NTUgMjIuNzMxNiAyMC44MTYyQzIyLjYyODcgMjEuMjU3IDIyLjQwNjcgMjEuNjU4OSAyMi4wOTI5IDIxLjk3MzRDMjEuNzc5IDIyLjI4NzcgMjEuMzg0OSAyMi41MDI4IDIwLjk1ODIgMjIuNTkyNkMyMC41MzE2IDIyLjY4MjIgMjAuMDg5IDIyLjY0MjkgMTkuNjgyOCAyMi40ODAzTDEzLjQ2MDEgMTkuOTg1MUwxMi43MzM2IDIwLjI0MjlMMTQuMjg0NCAyNS4wMDM3QzE0LjQ4OTcgMjUuNjM0NiAxNC40NDU5IDI2LjMyNSAxNC4xNjMzIDI2LjkyMjZDMTMuODgwNCAyNy41MjA1IDEzLjM4MDMgMjcuOTc2OSAxMi43NzQ2IDI4LjE5MTJMMTEuNjMzIDI4LjU5NDVDMTEuMDI3MiAyOC44MDg4IDEwLjM2NCAyOC43NjQzIDkuNzkwMjEgMjguNDY5NUM5LjIxNjY4IDI4LjE3NDYgOC43NzkwMiAyNy42NTQzIDguNTczNDIgMjcuMDIzMkw3LjAyMjY0IDIyLjI2MjVMNC43Mzg0NiAyMy4wNzExQzQuMTMyNzEgMjMuMjg1NCAzLjQ2OTQyIDIzLjIzOTkgMi44OTU2OCAyMi45NDUxQzIuMzIyMjUgMjIuNjUwMyAxLjg4NDUzIDIyLjEyOTggMS42Nzg4OSAyMS40OTg4TDAuMTI4MTA1IDE2LjczODFDLTAuMDc3NDA4OSAxNi4xMDY5IC0wLjAzMzYxMzUgMTUuNDE2OSAwLjI0OTE5OCAxNC44MTkxQzAuNTMyMTIgMTQuMjIxMiAxLjAzMTEyIDEzLjc2NDkgMS42MzY4OSAxMy41NTA2TDEwLjM1ODYgMTAuNDY0NkwxMy44MzYxIDQuNTM3ODdDMTQuMDYzNCA0LjE1MDY1IDE0LjM5MzEgMy44MzkwNiAxNC43ODQ0IDMuNjM5NDNMMTQuOTMyOCAzLjU2OTEyWk05LjMwNTg0IDIxLjQ1MzlMMTAuODU2NiAyNi4yMTQ2TDExLjk5OTIgMjUuODExM0wxMC40NDg0IDIxLjA1MDZMOS4zMDU4NCAyMS40NTM5Wk0yLjQxMTMxIDE1LjkzMDRMMy45NjIwOSAyMC42OTEyTDkuNjczMDMgMTguNjcwN0w4LjEyMjI1IDEzLjkwOTlMMi40MTEzMSAxNS45MzA0Wk0xMi4xOTA2IDEyLjE2MzhDMTIuMDQzNCAxMi40MTQ2IDExLjgxNTEgMTIuNjAzNSAxMS41NDggMTIuNjk4TDEwLjQwNjQgMTMuMTAxM0wxMS45NTcyIDE3Ljg2MjFMMTMuMDk4OCAxNy40NTc4TDEzLjE5OTQgMTcuNDI4NUMxMy40Mzc3IDE3LjM2NzYgMTMuNjkwNSAxNy4zODI5IDEzLjkyMTEgMTcuNDc1NEwyMC4zMDc4IDIwLjAzNzlMMTUuNzU5IDYuMDc3OTFMMTIuMTkwNiAxMi4xNjM4Wk0yMC45ODg1IDE0LjMwODRDMjEuMTI1OCAxNC4xNDUgMjEuMjQ1MyAxMy45NjM2IDIxLjMzOSAxMy43NjU0QzIxLjYyMTggMTMuMTY3NyAyMS42NjU2IDEyLjQ3NzUgMjEuNDYwMSAxMS44NDY1QzIxLjI1NDUgMTEuMjE1MiAyMC44MTYxIDEwLjY5NCAyMC4yNDI0IDEwLjM5OTJDMjAuMDUyMiAxMC4zMDE1IDE5Ljg1MiAxMC4yMzI3IDE5LjY0NzYgMTAuMTkwMkwyMC45ODg1IDE0LjMwODRaIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZmlsbD0iI0YwMzc0MiIvPgo8cGF0aCBkPSJNMjQuODkwOCAxNS4xNzU2QzI1LjA2MjcgMTQuNDU5NyAyNS43ODMzIDE0LjAxODUgMjYuNDk5MiAxNC4xOTAyTDI5LjgyMTUgMTQuOTg4MUMzMC41MzY5IDE1LjE2MDEgMzAuOTc3MiAxNS44Nzg5IDMwLjgwNTggMTYuNTk0NUMzMC42MzM3IDE3LjMxIDI5LjkxNTEgMTcuNzUyMyAyOS4xOTk0IDE3LjU4MDhMMjUuODc2MiAxNi43ODRDMjUuMTYwNiAxNi42MTIgMjQuNzE5NiAxNS44OTEyIDI0Ljg5MDggMTUuMTc1NloiIGZpbGw9IiNGMDM3NDIiLz4KPHBhdGggZD0iTTI5LjA0NyA4LjA4NTcyQzI5Ljc0OTMgNy44NjQ5OCAzMC40OTc4IDguMjU1NzcgMzAuNzE4OSA4Ljk1Nzc5QzMwLjkzOTMgOS42NTk4NyAzMC41NDk3IDEwLjQwODYgMjkuODQ3OCAxMC42Mjk3TDI2LjU4NzEgMTEuNjU1MUMyNS44ODUgMTEuODc1MyAyNS4xMzYyIDExLjQ4MzkgMjQuOTE1MiAxMC43ODJDMjQuNjk1MSAxMC4wNzk5IDI1LjA4NjIgOS4zMzA5NSAyNS43ODgzIDkuMTEwMTNMMjkuMDQ3IDguMDg1NzJaIiBmaWxsPSIjRjAzNzQyIi8+CjxwYXRoIGQ9Ik0yNS45MDE1IDIuODk0MzFDMjYuNTEyMiAyLjQ4MzE1IDI3LjM0MTcgMi42NDQyIDI3Ljc1MzEgMy4yNTQ2N0MyOC4xNjM4IDMuODY1MjggMjguMDAxMiA0LjY5Mzk5IDI3LjM5MDggNS4xMDUyNUwyNC41NTc4IDcuMDE0NDNDMjMuOTQ3MiA3LjQyNTUxIDIzLjExODcgNy4yNjMzOCAyMi43MDcyIDYuNjUzMUMyMi4yOTYzIDYuMDQyNjQgMjIuNDU3NSA1LjIxNDk4IDIzLjA2NzYgNC44MDM0OUwyNS45MDE1IDIuODk0MzFaIiBmaWxsPSIjRjAzNzQyIi8+CjwvZz4KPC9nPgo8L3N2Zz4K">':icon(iconName))+'</span>'
- return btn(action,visual+'<span class="rowContent"><span class="roomText"><b>'+esc(title)+'</b><span class="excerpt">'+esc(snippet)+'</span></span><span class="roomMeta"><small>'+esc(at||'')+'</small>'+(sos?'<span class="sosState">'+(status===null?'查看紀錄':stateNames[status])+'</span>':unread?'<span class="badge" aria-label="'+unread+' 則未讀">'+unread+'</span>':'<span aria-hidden="true" class="noBadge"></span>')+'</span></span>','room conversation'+(sos?' alert status'+(status??2):''))
+ const heading=action.startsWith('dm/')?'<b class="dmName"><span>'+esc(title)+'</span>'+infoMarks(iconName)+'</b>':'<b>'+esc(title)+'</b>'
+ return btn(action,visual+'<span class="rowContent"><span class="roomText">'+heading+'<span class="excerpt">'+esc(snippet)+'</span></span><span class="roomMeta"><small>'+esc(at||'')+'</small>'+(sos?'<span class="sosState">'+(status===null?'查看紀錄':stateNames[status])+'</span>':unread?'<span class="badge" aria-label="'+unread+' 則未讀">'+unread+'</span>':'<span aria-hidden="true" class="noBadge"></span>')+'</span></span>','room conversation'+(sos?' alert status'+(status??2):''))
 }
 function unreadNotices(){
  if(data.boardMode==='locked')return 0
@@ -1938,7 +1944,7 @@ function sourceReport(){
  modal('公告發送來源','<table class="sources"><thead><tr><th>入口</th><th>已發送</th><th>占比</th><th>待發送</th></tr></thead><tbody>'+counts+'</tbody></table><small>限本機本團。占比依已發送公告計算，排除範例與未記錄來源的舊公告。</small><div class="reportList">'+(entries||'<div class="note">尚無發送紀錄</div>')+'</div>'+btn('close','關閉','wide'))
 }
 
-const inboxTabs=[['all','全部'],['unread','未讀'],['travelers','旅客']]
+const inboxTabs=[['all','全部'],['unread','未讀']]
 let roomTab='all'
 const offsets=new Map()
 function resetInbox(){roomTab='all';offsets.clear()}
@@ -1995,7 +2001,7 @@ function updateInbox(){
  const sos={unread:issues().some(e=>e.status<2&&!e.viewed),draw:()=>sosSummary()}
  const all=[sos,...pinnedRooms(),...direct]
  const unread=all.filter(row=>row.unread)
- const rows={all,unread,travelers:direct}[roomTab]
+ const rows=roomTab==='unread'?unread:all
  const count=unread.length
  const tabs=$('.roomTabs')
  tabs.innerHTML=inboxTabs.map(([id,label])=>{
@@ -2004,8 +2010,7 @@ function updateInbox(){
  }).join('')
  const panel=$('#roomPanel')
  panel.setAttribute('aria-labelledby','tab-'+roomTab)
- const empty=roomTab==='unread'?'目前沒有未讀訊息':'目前沒有旅客私訊'
- panel.innerHTML=rows.map(row=>row.draw()).join('')||'<div class="noRooms" role="status">'+empty+'</div>'
+ panel.innerHTML=rows.map(row=>row.draw()).join('')||'<div class="noRooms" role="status">目前沒有未讀訊息</div>'
  panel.scrollTop=offsets.get(roomTab)||0
  panel.onscroll=()=>{if(panel.isConnected)rememberPosition()}
 }
