@@ -1428,6 +1428,10 @@ dialog.memberSheet{height:min(82dvh,720px)}
 .memberSheet .tabs{margin-top:var(--x)}
 .memberSheet .list{overscroll-behavior:contain;padding-bottom:max(16px,env(safe-area-inset-bottom))}
 .memberSheet .person:last-child{border-bottom:none}
+.incident .mapLink{display:flex;align-items:center;justify-content:center;width:100%;min-height:var(--size-control-lg);border:var(--stroke-default) solid var(--border-ui);border-radius:var(--radius-sm);font-size:var(--P16);text-decoration:none;background:var(--paper)}
+.incident .mapLink:hover{background:var(--surface-muted)}
+.incident .mapLink:active{background:var(--surface-strong)}
+.incident .mapLink:focus-visible{outline:var(--stroke-strong) solid var(--border-focus)}
 nav [data-a=quick] svg{color:var(--icon-brand);width:24px;height:24px}
 dialog.quickSheet{width:min(100%,520px);max-width:100%;max-height:92dvh;padding:0;margin:auto auto 0;border-radius:20px 20px 0 0;overflow:hidden}
 .quickSheet[open]{display:flex;flex-direction:column}
@@ -1888,7 +1892,6 @@ function detail(){
  M.innerHTML=`<section class="incident"><article><div class="caseHead row">${role?ava(role):portrait(e.who)}<div class="grow"><h2>${names[e.who]}</h2><small>${dateTime(e.at)} 求助</small></div><b class="caseState status${e.status}">${status}</b></div>
  ${e.note?'<p class="reason">'+esc(e.note)+'</p>':''}
  ${p?`<h3>京都・${p[0]}</h3><div id="map">${mapHTML(e.point)}</div><div class="row coord"><div class="grow">緯度 ${p[1]}<br>經度 ${p[2]}</div>${btn('coords','複製座標','','link')}</div><a class="mapLink" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coords)}">用 Google 地圖開啟 ↗</a>`:'<p class="reason">未取得座標，請透過私訊確認位置。</p>'}
- <small class="caution">本機模擬求助${p?'，位置為送出當下的範例座標':''}。未連接救援服務。</small>
  ${e.ack?'<p>領隊已接手 · '+dateTime(e.ack)+'</p>':''}${e.end?'<p>'+names[e.by]+' 已解除 · '+dateTime(e.end)+'</p>':''}
  ${btn('history','查看 SOS 求助紀錄','wide')}
  </article><footer>${actions}</footer></section>`
@@ -4585,7 +4588,7 @@ case 'invite':if(leader()&&roster.open)quickActions.showCode(i);break;
 case 'join':if(navigator.locks)await navigator.locks.request(key,()=>join(k));else join(k);break;
 case 'start':data.state=data.mode==='join'?'wait':'live';save();render();break;
 case 'menu':modal('群聊設定',btn('members','旅客名單','wide')+(data.state==='off'?'已停用':data.state==='new'?'尚未發起':btn('stop','停用群聊','wide red')));break;
-case 'stop':modal('確定停用群聊？','<h3>京都大阪五日遊</h3><p>停用後，所有人都無法再發訊，未使用的邀請連結也將失效。此原型保留對話供查看。</p>'+btn('off','確認停用','red wide')+btn('close','取消','wide'));break;
+case 'stop':modal('確定停用群聊？','<h3>京都大阪五日遊</h3><p>停用後，所有人都無法再發訊，未使用的邀請連結也將失效。</p>'+btn('off','確認停用','red wide')+btn('close','取消','wide'));break;
 case 'off':data.state='off';data.messages.push([-1,'領隊已停用群聊']);draft='';save();D.close();render();break;
 case 'send':send(draft.trim());break;
 case 'photo':case 'camera':if(capture)break;F.accept='image/*';F.value='';if(a==='camera')F.setAttribute('capture','environment');else F.removeAttribute('capture');F.click();break;
