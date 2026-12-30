@@ -1751,7 +1751,7 @@ const headerAssets={"back":"data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdF
 function appHeader(){
  const control=(action,asset,label,cls)=>btn(action,'<img alt="" src="'+headerAssets[asset]+'">',cls,'',label)
  $('nav').innerHTML=(home?'<span></span>':control('back','back',screen==='rooms'?'返回帶團中':'返回上一頁','return'))+
- '<h2>'+(home?'帶團中':screen==='rooms'?'訊息中心':screen==='board'?'公告區':screen==='sos'?'SOS 求助詳情':screen==='history'?'求助紀錄':screen==='dm'?(role?'領隊 '+names[0]:btn('person/'+peer,esc(names[peer]),'dmTitle')):'群聊')+'</h2><div class="row">'+(!home&&screen==='rooms'&&leader()?btn('quick','','settings','plus','新增'):!home&&screen==='dm'&&!role?btn('person/'+peer,'','dmInfo','info','旅客詳細資料'):!home&&screen==='chat'&&!token?btn('menu','','settings','more','群聊設定'):'')+control('network','online','網路狀態','network')+'</div>'
+ '<h2>'+(home?'帶團中':screen==='rooms'?'訊息中心':screen==='board'?'公告區':screen==='sos'?'SOS 求助詳情':screen==='history'?'求助紀錄':screen==='dm'?(role?'領隊 '+names[0]:btn('person/'+peer,esc(names[peer]),'dmTitle')):screen==='chat'&&leader()?btn('members','群聊','dmTitle'):'群聊')+'</h2><div class="row">'+(!home&&screen==='rooms'&&leader()?btn('quick','','settings','plus','新增'):!home&&screen==='dm'&&!role?btn('person/'+peer,'','dmInfo','info','旅客詳細資料'):!home&&screen==='chat'&&!token?btn('menu','','settings','more','群聊設定'):'')+control('network','online','網路狀態','network')+'</div>'
 }
 matchMedia('(max-width:48em)').addEventListener('change',()=>{if(!token||role)appHeader()})
 let peer=0,eventId='',zoom=1,dmOrigin='rooms',groupDraft='',dmDrafts={}
@@ -4502,7 +4502,7 @@ M.innerHTML=`<section>
 `;
 if(roster.open)openMembers()
 let A=$('article');
-if(screen==='chat'&&(start||data.state==='wait')){A.style.display='flex';A.innerHTML='<div class="center">'+art('art')+'<h2>'+(start?'發起本團群聊':'邀請旅客加入')+'</h2><p>'+(start?'發起後，請將每位旅客的專屬連結分別傳給本人。':'首位旅客加入後，即可開始傳送訊息。')+'</p>'+btn(start?'start':'members',start?'發起群聊':'查看未加入名單','red')+'</div>';return}
+if(screen==='chat'&&(start||data.state==='wait')){A.style.display='flex';A.innerHTML='<div class="center">'+art('art')+'<h2>'+(start?'發起本團群聊':'邀請旅客加入')+'</h2><p>'+(start?'發起後，請將每位旅客的專屬連結分別傳給本人。':'首位旅客加入後，即可開始傳送訊息。')+'</p>'+btn(start?'start':'members/2',start?'發起群聊':'查看未加入名單','red')+'</div>';return}
 function chatMessage([i,t,time,type],index){return i===-1?'<div class="sys">'+esc(t)+'</div>':'<div data-index="'+index+'" class="msg '+(i===role?'mine':'')+'">'+(i===role?'':portrait(i))+'<div>'+messageAuthor(i)+'<div class="bubble">'+(type==='photo'?'<img class="media" alt="照片" src="'+esc(t)+'">':type==='audio'?voiceBubble(t):esc(t).replace(/https?:\/\/[^\s<>，。]+/g,url=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+url+'</a>'))+'</div></div><time>'+(i===role?'<span class="readCount" aria-live="polite"></span>':'')+'<span>'+((+time.slice(0,2)<12?'上午 ':'下午 ')+(+time.slice(0,2)%12||12)+time.slice(2))+'</span></time></div>'}
 if(screen==='dm')privateChat(chatMessage);else{
  refreshTimeline=()=>{
@@ -4513,7 +4513,7 @@ if(screen==='dm')privateChat(chatMessage);else{
  }
  refreshTimeline()
 }
-A.scrollTop=A.scrollHeight;A.querySelectorAll('img').forEach(img=>img.onload=()=>A.scrollTop=A.scrollHeight);
+A.scrollTop=A.scrollHeight;A.querySelectorAll('img.media').forEach(img=>img.onload=()=>A.scrollTop=A.scrollHeight);
 if(screen==='chat'){
  wireReceipts(A);A.addEventListener('scroll',()=>markNoticeRead(A));markNoticeRead(A)
  if(role)A.insertAdjacentHTML('beforebegin',openFor(role)?sosRow(openFor(role)):btn('ask','SOS 緊急求助','helpLink'))
@@ -4555,7 +4555,7 @@ case 'follow':toggleFollow(i);break;
 case 'dismiss':sheet.close();break;
 case 'close':cancelRecording();D.close();break;
 case 'tab':filter=i;members();break;
-case 'members':filter=D.open?0:2;D.close();openMembers();break;
+case 'members':filter=i===2?2:0;D.close();openMembers();break;
 case 'closeMembers':roster.close();break;
 case 'back':
  if(screen==='rooms'){rememberPosition();home=true;render()}else go(screen==='dm'?dmOrigin:'rooms')
