@@ -1422,6 +1422,12 @@ nav [data-a=choose] svg{color:var(--icon-brand)}
 .dmName>span:first-child{overflow:hidden;text-overflow:ellipsis}
 .dmName .marks{flex:none;gap:2px}
 nav .dmTitle{min-height:var(--field);padding:0 var(--x);font:inherit}
+main:not(.channel){grid-template-columns:minmax(0,1fr)}
+dialog.memberSheet{height:min(82dvh,720px)}
+.memberSheet .pad{padding:var(--x) var(--s) var(--x)}
+.memberSheet .pad small{text-align:right;margin:0}
+.memberSheet .list{overscroll-behavior:contain;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.memberSheet .person:last-child{border-bottom:none}
 nav [data-a=quick] svg{color:var(--icon-brand);width:24px;height:24px}
 dialog.quickSheet{width:min(100%,520px);max-width:100%;max-height:92dvh;padding:0;margin:auto auto 0;border-radius:20px 20px 0 0;overflow:hidden}
 .quickSheet[open]{display:flex;flex-direction:column}
@@ -1568,9 +1574,25 @@ const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&g
 function toast(t){clearTimeout(timer);$('#toast')?.remove();(D.open?D:document.body).insertAdjacentHTML('beforeend','<div id="toast" role="status">'+t+'</div>');timer=setTimeout(()=>$('#toast')?.remove(),2400)}
 function modal(title,html){D.innerHTML='<div class="row"><h2 class="grow">'+title+'</h2>'+btn('close','','','x','關閉')+'</div>'+html;if(!D.open)D.showModal()}
 const count=()=>data.bound.filter(Boolean).length-1;
+const roster=document.createElement('dialog')
+roster.className='quickSheet memberSheet'
+roster.setAttribute('aria-labelledby','memberTitle')
+document.body.append(roster)
+roster.onclick=e=>{if(e.target===roster&&e.clientY<roster.getBoundingClientRect().top)roster.close()}
+function openMembers(){
+ const n=count(),total=names.length-1
+ roster.innerHTML='<div class="sheetTitle"><h2 id="memberTitle">旅客名單</h2>'+btn('closeMembers','','quickClose','x','關閉旅客名單')+'</div>'+
+ '<div class="pad"><small>已加入 '+n+' / '+total+'</small><div class="track"><div style="width:'+n/total*100+'%"></div></div><div class="tabs">'+
+ ['全部 '+total,'已加入 '+n,'未加入 '+(total-n)].map((t,i)=>btn('tab/'+i,t)).join('')+'</div></div><div class="list"></div>'
+ members()
+ if(!roster.open)roster.showModal()
+}
 function members(){
+ roster.querySelectorAll('.tabs button').forEach((b,i)=>{b.classList.toggle('active',i===filter);b.setAttribute('aria-pressed',i===filter)})
+ const body=roster.querySelector('.list')
+ body.scrollTop=0
 let list=names.map((n,i)=>i).slice(1).filter(i=>(!filter||(data.bound[i]?1:2)===filter)).sort((a,b)=>!!data.bound[a]-!!data.bound[b]);
-$('.list').innerHTML=list.map(i=>'<div class="person">'+portrait(i)+'<div class="grow"><span class="personName">'+names[i]+infoMarks(i)+'</span><span data-note="'+i+'">'+(data.notes?.[i]?'筆記　'+esc(data.notes[i]):'')+'</span></div>'+(data.bound[i]?'<small class="on">已加入</small>':data.state==='off'||data.state==='new'?'<small>未加入</small>':btn('invite/'+i,'邀請','pink','link'))+'</div>').join('')||'<div class="sys">沒有符合的旅客</div>'
+body.innerHTML=list.map(i=>'<div class="person">'+portrait(i)+'<div class="grow"><span class="personName">'+names[i]+infoMarks(i)+'</span><span data-note="'+i+'">'+(data.notes?.[i]?'筆記　'+esc(data.notes[i]):'')+'</span></div>'+(data.bound[i]?'<small class="on">已加入</small>':data.state==='off'||data.state==='new'?'<small>未加入</small>':btn('invite/'+i,'邀請','pink','link'))+'</div>').join('')||'<div class="sys">沒有符合的旅客</div>'
 }
 let screen=token?'chat':'rooms'
 const exampleNotices=[['今日集合提醒','請於 08:30 前到飯店一樓大廳集合。今天前往清水寺和二年坂，請記得攜帶雨傘。','07:40']]
@@ -1727,10 +1749,9 @@ shadow.addEventListener('keydown',e=>{if(e.key==='Escape'){if(shadow.querySelect
 let home=false
 const headerAssets={"back":"data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4IiB2aWV3Qm94PSIwIDAgMjggMjgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJpY29uIGxpYnJhcnkvYXJyb3dfbGVmdF9pY29uIj4KPHBhdGggaWQ9IlZlY3RvciIgZD0iTTE4LjY2NjcgMjAuNjQwN0wxNy4wOTEgMjIuMjE2OEw5LjY1OTg0IDE0Ljc4ODFDOS4yMjQ1IDE0LjM1MjkgOS4yMjQ1IDEzLjY0NzEgOS42NTk4NCAxMy4yMTE5TDE3LjA5MSA1Ljc4MzE2TDE4LjY2NjcgNy4zNTkzTDEyLjAyMzggMTRMMTguNjY2NyAyMC42NDA3WiIgZmlsbD0id2hpdGUiLz4KPC9nPgo8L3N2Zz4K","online":"data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4IiB2aWV3Qm94PSIwIDAgMjggMjgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJpY29uIGxpYnJhcnkvb25saW5lIj4KPHBhdGggaWQ9IlZlY3RvciIgZD0iTTE0IDIuMzMzMzNDMTYuMTY1OSAyLjMzMzMzIDE4LjI0MzcgMy4xOTMyMyAxOS43NzUyIDQuNzI0NzdDMjEuMzA2OCA2LjI1NjMyIDIyLjE2NjcgOC4zMzQwNyAyMi4xNjY3IDEwLjVDMjIuMTY2NyAxMi42NjU5IDIxLjMwNjggMTQuNzQzNyAxOS43NzUyIDE2LjI3NTJDMTguNTIxNCAxNy41MjkgMTYuOTAxMiAxOC4zMzA4IDE1LjE2NjcgMTguNTgxMlYyMC4wMzczQzE1LjY1MzggMjAuMjA5NyAxNi4xMDIzIDIwLjQ4NjQgMTYuNDc0NiAyMC44NTg3QzE2Ljg0NjkgMjEuMjMxIDE3LjEyMjUgMjEuNjc5NyAxNy4yOTQ5IDIyLjE2NjdIMjQuNUMyNS4xNDQzIDIyLjE2NjcgMjUuNjY2NyAyMi42ODkgMjUuNjY2NyAyMy4zMzMzQzI1LjY2NjcgMjMuOTc3NyAyNS4xNDQzIDI0LjUgMjQuNSAyNC41SDE3LjI5NDlDMTcuMTIyNSAyNC45ODcgMTYuODQ2OSAyNS40MzU3IDE2LjQ3NDYgMjUuODA3OUMxNS44MTgyIDI2LjQ2NDMgMTQuOTI4MyAyNi44MzMzIDE0IDI2LjgzMzNDMTMuMDcxNyAyNi44MzMzIDEyLjE4MTggMjYuNDY0MyAxMS41MjU0IDI1LjgwNzlDMTEuMTUzMSAyNS40MzU3IDEwLjg3NzUgMjQuOTg3IDEwLjcwNTEgMjQuNUgzLjVDMi44NTU2NyAyNC41IDIuMzMzMzMgMjMuOTc3NyAyLjMzMzMzIDIzLjMzMzNDMi4zMzMzMyAyMi42ODkgMi44NTU2NyAyMi4xNjY3IDMuNSAyMi4xNjY3SDEwLjcwNTFDMTAuODc3NSAyMS42Nzk3IDExLjE1MzEgMjEuMjMxIDExLjUyNTQgMjAuODU4N0MxMS44OTc3IDIwLjQ4NjQgMTIuMzQ2MiAyMC4yMDk3IDEyLjgzMzMgMjAuMDM3M1YxOC41ODEyQzExLjA5ODggMTguMzMwOCA5LjQ3ODU3IDE3LjUyOSA4LjIyNDc3IDE2LjI3NTJDNi42OTMyMyAxNC43NDM3IDUuODMzMzMgMTIuNjY1OSA1LjgzMzMzIDEwLjVDNS44MzMzMyA4LjMzNDA2IDYuNjkzMjMgNi4yNTYzMiA4LjIyNDc3IDQuNzI0NzdDOS43NTYzMiAzLjE5MzIzIDExLjgzNDEgMi4zMzMzMyAxNCAyLjMzMzMzWk0xNCAyMi4xNjY3QzEzLjY5MDYgMjIuMTY2NyAxMy4zOTM5IDIyLjI4OTcgMTMuMTc1MSAyMi41MDg1QzEyLjk1NjMgMjIuNzI3MyAxMi44MzMzIDIzLjAyMzkgMTIuODMzMyAyMy4zMzMzQzEyLjgzMzMgMjMuNjQyNyAxMi45NTYzIDIzLjkzOTQgMTMuMTc1MSAyNC4xNTgyQzEzLjM5MzkgMjQuMzc3IDEzLjY5MDYgMjQuNSAxNCAyNC41QzE0LjMwOTQgMjQuNSAxNC42MDYxIDI0LjM3NyAxNC44MjQ5IDI0LjE1ODJDMTUuMDQzNyAyMy45Mzk0IDE1LjE2NjcgMjMuNjQyNyAxNS4xNjY3IDIzLjMzMzNDMTUuMTY2NyAyMy4wMjM5IDE1LjA0MzcgMjIuNzI3MyAxNC44MjQ5IDIyLjUwODVDMTQuNjA2MSAyMi4yODk3IDE0LjMwOTQgMjIuMTY2NyAxNCAyMi4xNjY3Wk0xMi44NTczIDExLjY2NjdDMTIuOTE2NiAxMy4xNjQzIDEzLjA5MiAxNC4yOTMgMTMuMzU3NCAxNS4wODkyQzEzLjU3MTcgMTUuNzMxOCAxMy44MDQ1IDE2LjA1MzQgMTQgMTYuMjE2QzE0LjE5NTUgMTYuMDUzNCAxNC40MjgzIDE1LjczMTggMTQuNjQyNiAxNS4wODkyQzE0LjkwOCAxNC4yOTMgMTUuMDgzNCAxMy4xNjQzIDE1LjE0MjcgMTEuNjY2N0gxMi44NTczWk04LjI4NTE2IDExLjY2NjdDOC41MTIyNSAxMi43NzkgOS4wNjA5IDEzLjgwOTYgOS44NzU2NSAxNC42MjQzQzEwLjIzMTYgMTQuOTgwMiAxMC42Mjg4IDE1LjI4NDkgMTEuMDU2IDE1LjUzNDdDMTAuNzQ4OCAxNC40ODY0IDEwLjU3NzkgMTMuMTg4MSAxMC41MjI4IDExLjY2NjdIOC4yODUxNlpNMTcuNDc3MiAxMS42NjY3QzE3LjQyMjEgMTMuMTg4MyAxNy4yNTAxIDE0LjQ4NjMgMTYuOTQyOSAxNS41MzQ3QzE3LjM3MDQgMTUuMjg0OCAxNy43NjgyIDE0Ljk4MDUgMTguMTI0MyAxNC42MjQzQzE4LjkzOTEgMTMuODA5NiAxOS40ODc4IDEyLjc3OSAxOS43MTQ4IDExLjY2NjdIMTcuNDc3MlpNMTEuMDU2IDUuNDY0MTlDMTAuNjI4NiA1LjcxNDAyIDEwLjIzMTcgNi4wMTk2MSA5Ljg3NTY1IDYuMzc1NjVDOS4wNjA5IDcuMTkwNCA4LjUxMjI1IDguMjIxMDMgOC4yODUxNiA5LjMzMzMzSDEwLjUyMjhDMTAuNTc3OSA3LjgxMTM1IDEwLjc0ODYgNi41MTI2NCAxMS4wNTYgNS40NjQxOVpNMTQgNC43ODI4OEMxMy44MDQ0IDQuOTQ1MjkgMTMuNTcxOSA1LjI2NzU4IDEzLjM1NzQgNS45MTA4MUMxMy4wOTIgNi43MDcwMSAxMi45MTY2IDcuODM1NzIgMTIuODU3MyA5LjMzMzMzSDE1LjE0MjdDMTUuMDgzNCA3LjgzNTcyIDE0LjkwOCA2LjcwNzAxIDE0LjY0MjYgNS45MTA4MUMxNC40MjgxIDUuMjY3NTggMTQuMTk1NiA0Ljk0NTI5IDE0IDQuNzgyODhaTTE2Ljk0MjkgNS40NjQxOUMxNy4yNTAzIDYuNTEyNjkgMTcuNDIyMSA3LjgxMTIgMTcuNDc3MiA5LjMzMzMzSDE5LjcxNDhDMTkuNDg3OCA4LjIyMTAzIDE4LjkzOTEgNy4xOTA0IDE4LjEyNDMgNi4zNzU2NUMxNy43NjgxIDYuMDE5MzggMTcuMzcwNiA1LjcxNDExIDE2Ljk0MjkgNS40NjQxOVoiIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBmaWxsPSIjRjAzNzQyIi8+CjwvZz4KPC9zdmc+Cg=="}
 function appHeader(){
- const list=M.classList.contains('show')&&matchMedia('(max-width:48em)').matches
  const control=(action,asset,label,cls)=>btn(action,'<img alt="" src="'+headerAssets[asset]+'">',cls,'',label)
- $('nav').innerHTML=(home?'<span></span>':control('back','back',list?'返回群聊':screen==='rooms'?'返回帶團中':'返回上一頁','return'))+
- '<h2>'+(home?'帶團中':list?'旅客名單':screen==='rooms'?'訊息中心':screen==='board'?'公告區':screen==='sos'?'SOS 求助詳情':screen==='history'?'求助紀錄':screen==='dm'?(role?'領隊 '+names[0]:btn('person/'+peer,esc(names[peer]),'dmTitle')):'群聊')+'</h2><div class="row">'+(!home&&screen==='rooms'&&leader()?btn('quick','','settings','plus','新增'):!home&&screen==='dm'&&!role?btn('person/'+peer,'','dmInfo','info','旅客詳細資料'):!home&&screen==='chat'&&!token?btn('menu','','settings','more','群聊設定'):'')+control('network','online','網路狀態','network')+'</div>'
+ $('nav').innerHTML=(home?'<span></span>':control('back','back',screen==='rooms'?'返回帶團中':'返回上一頁','return'))+
+ '<h2>'+(home?'帶團中':screen==='rooms'?'訊息中心':screen==='board'?'公告區':screen==='sos'?'SOS 求助詳情':screen==='history'?'求助紀錄':screen==='dm'?(role?'領隊 '+names[0]:btn('person/'+peer,esc(names[peer]),'dmTitle')):'群聊')+'</h2><div class="row">'+(!home&&screen==='rooms'&&leader()?btn('quick','','settings','plus','新增'):!home&&screen==='dm'&&!role?btn('person/'+peer,'','dmInfo','info','旅客詳細資料'):!home&&screen==='chat'&&!token?btn('menu','','settings','more','群聊設定'):'')+control('network','online','網路狀態','network')+'</div>'
 }
 matchMedia('(max-width:48em)').addEventListener('change',()=>{if(!token||role)appHeader()})
 let peer=0,eventId='',zoom=1,dmOrigin='rooms',groupDraft='',dmDrafts={}
@@ -1929,20 +1950,6 @@ function broadcastCard(m){
  const d=new Date(m.at)
  const body=esc(m.text).replace(/https?:\/\/[^\s<>，。]+/gi,u=>'<a target="_blank" rel="noopener noreferrer" href="'+u+'">'+u+'</a>')
  return '<section class="broadcastCard" data-post="'+esc(m.id)+'"><div class="row">'+icon('announce')+'<b>全團公告</b><time>'+d.toLocaleTimeString('zh-TW',{hour:'numeric',minute:'2-digit',hour12:true})+'</time></div><div class="postBody">'+body+'</div></section>'
-}
-function sourceReport(){
- if(!leader())return
- const known=m=>Object.hasOwn(originLabels,m.source)
- const sent=data.broadcasts.filter(known),waiting=data.scheduled.filter(known)
- const counts=Object.entries(originLabels).map(([id,label])=>{
- const n=sent.filter(m=>m.source===id).length
- return '<tr><td>'+label+'</td><td>'+n+'</td><td>'+(sent.length?Math.round(100*n/sent.length)+'%':'—')+'</td><td>'+waiting.filter(m=>m.source===id).length+'</td></tr>'
- }).join('')
- const entries=[...sent,...waiting].sort((a,b)=>Date.parse(b.createdAt||b.at)-Date.parse(a.createdAt||a.at)).map(m=>{
- const pending=waiting.includes(m)
- return '<div class="reportItem"><b>'+originLabels[m.source]+'</b><small>'+(pending?'待發送':m.timestamp?'預約已發送':'立即發送')+' · '+dateTime(pending?m.timestamp:m.at)+'</small><div class="snippet">'+esc(m.text)+'</div></div>'
- }).join('')
- modal('公告發送來源','<table class="sources"><thead><tr><th>入口</th><th>已發送</th><th>占比</th><th>待發送</th></tr></thead><tbody>'+counts+'</tbody></table><small>限本機本團。占比依已發送公告計算，排除範例與未記錄來源的舊公告。</small><div class="reportList">'+(entries||'<div class="note">尚無發送紀錄</div>')+'</div>'+btn('close','關閉','wide'))
 }
 
 const inboxTabs=[['all','全部'],['unread','未讀']]
@@ -4475,7 +4482,7 @@ cancelRecording()
 initPhase()
 if(screen==='dm'&&!allowed(peer))screen='rooms'
 fillDates()
-let live=data.state==='live',off=data.state==='off',start=data.state==='new',n=count();
+let live=data.state==='live',off=data.state==='off',start=data.state==='new';
 if(screen==='dm'){live=true;off=start=false}else document.onvisibilitychange=null
 prepareBoard()
 appHeader()
@@ -4492,8 +4499,8 @@ if(screen==='history'){M.innerHTML='<section class="rooms">'+(issues().map(sosRo
 if(screen==='board')return board()
 M.innerHTML=`<section>
 <article class="lineChat"></article>${live?composer():off?'<div class="note">群聊已停用，僅供查看紀錄</div>':''}</section>
-<aside><div class="pad"><div class="row"><h3 class="grow">旅客名單</h3><small>已加入 ${n} / 12</small></div><div class="track"><div style="width:${n/12*100}%"></div></div><div class="tabs">${['全部 12','已加入 '+n,'未加入 '+(12-n)].map((t,i)=>btn('tab/'+i,t,filter===i?'active':'')).join('')}</div></div><div class="list"></div></aside>`;
-members();
+`;
+if(roster.open)openMembers()
 let A=$('article');
 if(screen==='chat'&&(start||data.state==='wait')){A.style.display='flex';A.innerHTML='<div class="center">'+art('art')+'<h2>'+(start?'發起本團群聊':'邀請旅客加入')+'</h2><p>'+(start?'發起後，請將每位旅客的專屬連結分別傳給本人。':'首位旅客加入後，即可開始傳送訊息。')+'</p>'+btn(start?'start':'members',start?'發起群聊':'查看未加入名單','red')+'</div>';return}
 function chatMessage([i,t,time,type],index){return i===-1?'<div class="sys">'+esc(t)+'</div>':'<div data-index="'+index+'" class="msg '+(i===role?'mine':'')+'">'+(i===role?'':portrait(i))+'<div>'+messageAuthor(i)+'<div class="bubble">'+(type==='photo'?'<img class="media" alt="照片" src="'+esc(t)+'">':type==='audio'?voiceBubble(t):esc(t).replace(/https?:\/\/[^\s<>，。]+/g,url=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+url+'</a>'))+'</div></div><time>'+(i===role?'<span class="readCount" aria-live="polite"></span>':'')+'<span>'+((+time.slice(0,2)<12?'上午 ':'下午 ')+(+time.slice(0,2)%12||12)+time.slice(2))+'</span></time></div>'}
@@ -4537,7 +4544,6 @@ data.bound[i]=session;data.state='live';data.messages.push([-1,names[i]+' 加入
 if(token){M.innerHTML='<div class="center">已模擬加入群聊，可關閉此頁。</div>';return}
 filter=0;render();toast(names[i]+' 已加入群聊')
 }
-function reset(sample){resetInbox();groupDraft='';dmDrafts={};screen='rooms';data=fresh(sample);data.boardMode=$('#board-mode')?.value;data.mode=$('#mode')?.value||data.mode;role=filter=0;draft='';M.classList.remove('show');save();D.close();render()}
 document.onclick=async e=>{
 const b=e.target.closest('button');if(!b)return;
 const [a,k]=b.dataset.a.split('/'),i=Number(k);
@@ -4548,11 +4554,11 @@ case 'author':case 'person':openProfile(i);break;
 case 'follow':toggleFollow(i);break;
 case 'dismiss':sheet.close();break;
 case 'close':cancelRecording();D.close();break;
-case 'tab':filter=i;render();break;
-case 'members':filter=D.open?0:2;D.close();M.classList.add('show');render();break;
+case 'tab':filter=i;members();break;
+case 'members':filter=D.open?0:2;D.close();openMembers();break;
+case 'closeMembers':roster.close();break;
 case 'back':
- if(M.classList.contains('show')&&matchMedia('(max-width:48em)').matches){M.classList.remove('show');appHeader();requestAnimationFrame(recordVisible);$('article').scrollTop=$('article').scrollHeight}
- else{M.classList.remove('show');if(screen==='rooms'){rememberPosition();home=true;render()}else go(screen==='dm'?dmOrigin:'rooms')}
+ if(screen==='rooms'){rememberPosition();home=true;render()}else go(screen==='dm'?dmOrigin:'rooms')
  break;
 case 'inboxTab':switchRoomTab(k);break;
 case 'rooms':case 'board':case 'chat':go(a);break;
@@ -4564,11 +4570,8 @@ case 'invite':invite(i);break;
 case 'copy':{let u=$('#url');u.select();try{await navigator.clipboard.writeText(u.value);toast('已複製專屬連結')}catch{toast(document.execCommand('copy')?'已複製':'請手動複製已選取的連結')}break}
 case 'preview':preview(i);break;
 case 'join':if(navigator.locks)await navigator.locks.request(key,()=>join(k));else join(k);break;
-case 'demo':modal('原型情境','<small>公告區試用模式</small><select id="board-mode"><option value="full">完整公告（含預約）</option><option value="simple">第一階段（立即發送）</option><option value="locked">此團尚未開放</option></select><small>從頭體驗時的啟用方式 · S5 待確認</small><select id="mode"><option value="join">首位旅客加入後開聊</option><option value="now" '+(data.mode==='now'?'selected':'')+'>導領發起即開聊</option></select><small>以下操作會重設本機訊息、公告與邀請連結。</small>'+btn('new','從發起群聊開始','wide red')+btn('sample','還原群聊範例','wide'));$('#board-mode').value=data.boardMode||'full';$('#board-mode').onchange=e=>{data.boardMode=e.target.value;save()};break;
-case 'new':case 'sample':reset(a==='sample');break;
 case 'start':data.state=data.mode==='join'?'wait':'live';save();render();break;
-case 'sources':sourceReport();break;
-case 'menu':modal('群聊設定','<h3>京都大阪五日遊</h3><p>領隊 林佳穎 · '+count()+' 位旅客加入</p>'+(!M.classList.contains('show')?btn('members','旅客名單','wide mobile','users'):'')+btn('sources','公告發送來源','wide')+btn('demo','試用情境','wide')+(data.state==='off'?'已停用':data.state==='new'?'尚未發起':btn('stop','停用群聊','wide pink')));break;
+case 'menu':modal('群聊設定','<h3>京都大阪五日遊</h3><p>領隊 林佳穎 · '+count()+' 位旅客加入</p>'+btn('members','旅客名單','wide','users')+(data.state==='off'?'已停用':data.state==='new'?'尚未發起':btn('stop','停用群聊','wide red')));break;
 case 'stop':modal('確定停用群聊？','<p>停用後，所有人都無法再發訊，未使用的邀請連結也將失效。此原型保留對話供查看。</p>'+btn('off','確認停用','red wide')+btn('close','取消','wide'));break;
 case 'off':data.state='off';data.messages.push([-1,'領隊已停用群聊']);draft='';save();D.close();render();break;
 case 'send':send(draft.trim());break;
