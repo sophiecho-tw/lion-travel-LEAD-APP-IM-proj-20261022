@@ -1935,8 +1935,9 @@ function phaseAction(a,k,i){
  }
 }
 Object.assign(icons,{plus:'M12 4v16M4 12h16',camera:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',smile:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M8 10h.3M16 10h.3M8 15q4 4 8 0',play:'M7 4l12 8-12 8Z',stop:'M6 6h12v12H6Z',trash:'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',pause:'M9 5v14M15 5v14'})
-function composer(){
-return '<footer class="composer">'+btn('plus','','','plus','更多功能')+btn('camera','','tool','camera','拍照')+btn('photo','','tool','photo','相簿')+'<div class="inputWrap grow"><textarea rows="1" class="grow" placeholder="Aa" aria-label="輸入訊息"></textarea>'+btn('emoji','','','smile','表情符號')+'</div><div id="rightKey"></div></footer><div id="tray"></div>'
+function composer(directAnnouncement=false){
+const first=directAnnouncement?btn('broadcast','','','announce','發公告'):btn('plus','','','plus','更多功能')
+return '<footer class="composer">'+first+btn('camera','','tool','camera','拍照')+btn('photo','','tool','photo','相簿')+'<div class="inputWrap grow"><textarea rows="1" class="grow" placeholder="Aa" aria-label="輸入訊息"></textarea>'+btn('emoji','','','smile','表情符號')+'</div><div id="rightKey"></div></footer><div id="tray"></div>'
 }
 function bindComposer(){
  const t=$('.composer textarea');t.value=draft
@@ -1970,7 +1971,7 @@ function playClip(b){
 function composerAction(a,b){
  switch(a){
  case 'plus':if(capture)break;tray('<div class="sendTools">'+(canPostHere()?btn('broadcast','發公告','','announce'):'')+btn('camera','拍照','','camera')+btn('photo','相簿','','photo')+btn('audio','語音','','audio')+'</div>','更多功能');break
- case 'broadcast':if(canPostHere()){tray('');board('group_chat')}break
+ case 'broadcast':if(!capture&&canPostHere()){if($('#tray').hasChildNodes())tray('');board('group_chat')}break
  case 'emoji':if(!capture)tray('<div class="emoji">'+Array.from('😀😄😅😊😍😎🙌👍🙏❤️🎉🚌✈📍☔').filter(t=>t!=='️').map(t=>btn('insert',t)).join('')+'</div>','表情符號');break
  case 'insert':{let t=$('.composer textarea');t.setRangeText(b.textContent,t.selectionStart,t.selectionEnd,'end');t.oninput();break}
  case 'audio':if(!capture){if($('.voicePanel'))tray('');else ready()}break
@@ -4635,7 +4636,7 @@ if(screen==='sos')return detail()
 if(screen==='history'){M.innerHTML='<section class="rooms">'+(issues().map(sosRow).join('')||'<div class="note">尚無求助紀錄</div>')+'</section>';return}
 if(screen==='board')return board()
 M.innerHTML=`<section>
-<article class="lineChat"></article>${live?composer():off?'<div class="note">群聊已停用，僅供查看紀錄</div>':''}</section>
+<article class="lineChat"></article>${live?composer(canPostHere()):off?'<div class="note">群聊已停用，僅供查看紀錄</div>':''}</section>
 `;
 if(roster.open)openMembers()
 let A=$('article');
