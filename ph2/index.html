@@ -1458,7 +1458,8 @@ dialog.quickSheet.qrLightbox{width:min(360px,calc(100% - 32px));max-height:calc(
 .qrLightbox .quickBody{padding:0 20px 16px}
 .qrLightbox .quickQr{width:min(240px,100%,max(180px,35dvh));margin:8px auto}
 .noticePin{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-height:48px;padding:8px 12px;background:var(--surface-subtle);border-bottom:var(--line);border-radius:0;color:var(--text-primary);font-size:var(--P14);font-weight:400;text-align:left}
-.noticePin b{flex:none;border-radius:4px;background:var(--text-primary);color:var(--paper);font-size:13px;line-height:20px;padding:2px 7px}
+.noticePin b svg{width:16px;height:16px;color:inherit}
+.noticePin b{display:inline-flex;align-items:center;gap:4px;flex:none;border-radius:4px;background:var(--text-primary);color:var(--paper);font-size:13px;line-height:20px;padding:2px 7px}
 .noticeSummary{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .noticeCount{display:flex;align-items:center;gap:2px;flex:none;color:var(--text-secondary);font-size:13px}
 .noticeCount svg{width:16px;height:16px}
@@ -4528,7 +4529,7 @@ function pinNotice(area){
  const today=new Date().toDateString()
  const count=data.broadcasts.filter(m=>new Date(m.at).toDateString()===today).length
  const summary=latest.text.trim().replace(/\s*\n+\s*/g,'：')
- bar.innerHTML='<b>最新公告</b><span class="noticeSummary">'+esc(summary)+'</span><span class="noticeCount">'+(count?'今日 '+count+' 則':'共 '+data.broadcasts.length+' 則')+icon('noticeNext')+'</span>'
+ bar.innerHTML='<b>'+icon('announce')+'公告</b><span class="noticeSummary">'+esc(summary)+'</span><span class="noticeCount">'+(count?'今日 '+count+' 則':'共 '+data.broadcasts.length+' 則')+icon('noticeNext')+'</span>'
  if(noticeSheet.open)showNotices()
 }
 function showNotices(){
